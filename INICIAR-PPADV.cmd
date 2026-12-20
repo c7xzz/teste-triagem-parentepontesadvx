@@ -15,7 +15,13 @@ if not exist ".env.local" (
   exit /b 1
 )
 
-echo [1/2] Iniciando o banco de dados PostgreSQL...
+rem Docker so e necessario quando o banco e local; com banco na nuvem (Neon) pula esta etapa.
+findstr /r /c:"^DATABASE_URL=.*localhost" /c:"^DATABASE_URL=.*127\.0\.0\.1" .env.local >nul
+if errorlevel 1 (
+  echo [1/2] Banco de dados na nuvem detectado no .env.local - Docker nao e necessario.
+  goto iniciar_app
+)
+echo [1/2] Iniciando o banco de dados PostgreSQL local...
 docker compose up -d --wait
 if errorlevel 1 (
   echo.
@@ -24,6 +30,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+:iniciar_app
 
 echo.
 echo [2/2] Iniciando o PPAdv...
